@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>{% if invoice %}Edit{% else %}Create{% endif %} Invoice</h2>
+    
+    <form method="POST">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="invoice_number" class="form-label">Invoice Number</label>
+                <input type="text" class="form-control" id="invoice_number" name="invoice_number" 
+                       value="{{ invoice.invoice_number if invoice else default_invoice_number }}" required>
+            </div>
+            <div class="col-md-6">
+                <label for="due_date" class="form-label">Due Date</label>
+                <input type="date" class="form-control" id="due_date" name="due_date" 
+                       value="{{ invoice.due_date.strftime('%Y-%m-%d') if invoice else '' }}" required>
+            </div>
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="customer_name" class="form-label">Customer Name</label>
+                <input type="text" class="form-control" id="customer_name" name="customer_name" 
+                       value="{{ invoice.customer_name if invoice else '' }}" required>
+            </div>
+            <div class="col-md-6">
+                <label for="customer_email" class="form-label">Customer Email</label>
+                <input type="email" class="form-control" id="customer_email" name="customer_email" 
+                       value="{{ invoice.customer_email if invoice else '' }}">
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="customer_address" class="form-label">Customer Address</label>
+            <textarea class="form-control" id="customer_address" name="customer_address" rows="3">{{ invoice.customer_address if invoice else '' }}</textarea>
+        </div>
+        
+        <h4 class="mt-4">Items</h4>
+        <div id="items-container">
+            {% if invoice %}
+                {% for item in invoice.items %}
+                    <div class="item-row row mb-3">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" name="item_description[]" placeholder="Description" value="{{ item.description }}" required>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" step="0.01" class="form-control" name="item_quantity[]" placeholder="Qty" value="{{ item.quantity }}" required>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" step="0.01" class="form-control" name="item_price[]" placeholder="Unit Price" value="{{ item.unit_price }}" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-danger remove-item">Remove</button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="item-row row mb-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" name="item_description[]" placeholder="Description" required>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.01" class="form-control" name="item_quantity[]" placeholder="Qty" required>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.01" class="form-control" name="item_price[]" placeholder="Unit Price" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-danger remove-item">Remove</button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        <button type="button" id="add-item" class="btn btn-secondary mb-4">Add Item</button>
+        
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label for="tax_rate" class="form-label">Tax Rate (%)</label>
+                <input type="number" step="0.01" class="form-control" id="tax_rate" name="tax_rate" 
+                       value="{{ invoice.tax_rate if invoice else 0 }}">
+            </div>
+            <div class="col-md-3">
+                <label for="discount" class="form-label">Discount (%)</label>
+                <input type="number" step="0.01" class="form-control" id="discount" name="discount" 
+                       value="{{ invoice.discount if invoice else 0 }}">
+            </div>
+            <div class="col-md-6">
+                <div class="form-check mt-4 pt-2">
+                    <input class="form-check-input" type="checkbox" id="paid" name="paid" {% if invoice and invoice.paid %}checked{% endif %}>
+                    <label class="form-check-label" for="paid">Mark as Paid</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="notes" class="form-label">Notes</label>
+            <textarea class="form-control" id="notes" name="notes" rows="3">{{ invoice.notes if invoice else '' }}</textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">{% if invoice %}Update{% else %}Create{% endif %} Invoice</button>
+        <a href="{{ url_for('list_invoices') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add new item row
+            document.getElementById('add-item').addEventListener('click', function() {
+                const container = document.getElementById('items-container');
+                const newRow = document.createElement('div');
+                newRow.className = 'item-row row mb-3';
+                newRow.innerHTML = `
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" name="item_description[]" placeholder="Description" required>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.01" class="form-control" name="item_quantity[]" placeholder="Qty" required>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" step="0.01" class="form-control" name="item_price[]" placeholder="Unit Price" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-danger remove-item">Remove</button>
+                    </div>
+                `;
+                container.appendChild(newRow);
+            });
+            
+            // Remove item row
+            document.getElementById('items-container').addEventListener('click', function(e) {
+                if (e.target.classList.contains('remove-item')) {
+                    e.target.closest('.item-row').remove();
+                }
+            });
+        });
+    </script>
+{% endblock %}

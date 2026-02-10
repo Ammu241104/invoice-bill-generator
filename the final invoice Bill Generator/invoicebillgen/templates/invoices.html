@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Invoices</h2>
+        <div class="btn-group">
+            <a href="{{ url_for('list_invoices') }}?filter=all" class="btn btn-outline-primary {% if current_filter == 'all' %}active{% endif %}">All</a>
+            <a href="{{ url_for('list_invoices') }}?filter=month" class="btn btn-outline-primary {% if current_filter == 'month' %}active{% endif %}">Last Month</a>
+            <a href="{{ url_for('list_invoices') }}?filter=week" class="btn btn-outline-primary {% if current_filter == 'week' %}active{% endif %}">Last Week</a>
+        </div>
+    </div>
+    
+    {% if invoices %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Due Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                        <tr>
+                            <td>{{ invoice.invoice_number }}</td>
+                            <td>{{ invoice.customer_name }}</td>
+                            <td>{{ invoice.date_created.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ invoice.due_date.strftime('%Y-%m-%d') }}</td>
+                            <td>${{ "%.2f"|format(invoice.total_amount()) }}</td>
+                            <td>
+                                {% if invoice.paid %}
+                                    <span class="badge bg-success">Paid</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_invoice', invoice_id=invoice.id) }}" class="btn btn-sm btn-info">View</a>
+                                <a href="{{ url_for('edit_invoice', invoice_id=invoice.id) }}" class="btn btn-sm btn-primary">Edit</a>
+                                <form action="{{ url_for('delete_invoice', invoice_id=invoice.id) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">No invoices found.</div>
+    {% endif %}
+{% endblock %}

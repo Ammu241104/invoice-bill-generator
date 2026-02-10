@@ -1,0 +1,38 @@
+body {
+    padding-top: 20px;
+    background-color: #f8f9fa;
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+.table-responsive {
+    margin-bottom: 20px;
+}
+
+.item-row {
+    align-items: center;
+}
+
+.total {
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.status-badge .badge {
+    font-size: 1.1em;
+    padding: 8px 15px;
+}
+
+.alert {
+    margin-top: 20px;
+}
+
+.form-check {
+    padding-left: 2.5em;
+}
+
+textarea.form-control {
+    min-height: 100px;
+}

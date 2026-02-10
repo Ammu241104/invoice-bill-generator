@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Invoice #{{ invoice.invoice_number }}</h2>
+        <div>
+            <a href="{{ url_for('edit_invoice', invoice_id=invoice.id) }}" class="btn btn-primary">Edit</a>
+            <a href="{{ url_for('list_invoices') }}" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h4>From:</h4>
+            <p><strong>Aurakart</strong><br>
+            143 Business Street<br>
+            FernHill, Ooty 643001<br>
+            Phone: (0423) 456-7890<br>
+            Email: aurakart@gmail.com</p>
+        </div>
+        <div class="col-md-6">
+            <h4>To:</h4>
+            <p><strong>{{ invoice.customer_name }}</strong><br>
+            {{ invoice.customer_address|replace('\n', '<br>')|safe }}<br>
+            {% if invoice.customer_email %}{{ invoice.customer_email }}<br>{% endif %}</p>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <p><strong>Invoice Date:</strong> {{ invoice.date_created.strftime('%B %d, %Y') }}</p>
+        </div>
+        <div class="col-md-6">
+            <p><strong>Due Date:</strong> {{ invoice.due_date.strftime('%B %d, %Y') }}</p>
+        </div>
+    </div>
+    
+    <div class="table-responsive mb-4">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in invoice.items %}
+                    <tr>
+                        <td>{{ item.description }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ "%.2f"|format(item.unit_price) }}</td>
+                        <td>${{ "%.2f"|format(item.quantity * item.unit_price) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="row justify-content-end">
+        <div class="col-md-4">
+            <table class="table">
+                {% set subtotal = invoice.total_amount() / (1 + invoice.tax_rate/100) %}
+                {% set discount_amount = subtotal * (invoice.discount/100) %}
+                
+                <tr>
+                    <th>Subtotal:</th>
+                    <td>${{ "%.2f"|format(subtotal) }}</td>
+                </tr>
+                {% if invoice.tax_rate > 0 %}
+                <tr>
+                    <th>Tax ({{ invoice.tax_rate }}%):</th>
+                    <td>${{ "%.2f"|format(invoice.total_amount() - subtotal) }}</td>
+                </tr>
+                {% endif %}
+                {% if invoice.discount > 0 %}
+                <tr>
+                    <th>Discount ({{ invoice.discount }}%):</th>
+                    <td>-${{ "%.2f"|format(discount_amount) }}</td>
+                </tr>
+                {% endif %}
+                <tr class="total">
+                    <th>Total:</th>
+                    <td>${{ "%.2f"|format(invoice.total_amount()) }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    
+    {% if invoice.notes %}
+    <div class="mb-4">
+        <h4>Notes</h4>
+        <p>{{ invoice.notes|replace('\n', '<br>')|safe }}</p>
+    </div>
+    {% endif %}
+    
+    <div class="status-badge mb-4">
+        <span class="badge {% if invoice.paid %}bg-success{% else %}bg-warning text-dark{% endif %}">
+            {% if invoice.paid %}Paid{% else %}Pending{% endif %}
+        </span>
+    </div>
+{% endblock %}
